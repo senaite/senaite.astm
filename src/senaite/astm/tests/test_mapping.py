@@ -84,3 +84,35 @@ class MappingTestCase(ASTMTestBase):
         obj.field = None
         obj.field = "-" * 10
         self.assertRaises(ValueError, setattr, obj, "field", "-" * 11)
+
+    def test_trailing_empty_field_is_dropped(self):
+        """A record ending with its own delimiter carries a surplus field
+
+        The Abbott Afinion 2 closes every record with the field
+        delimiter, so the record splits into one field more than the
+        schema declares. It is empty, and refusing the record over it
+        would lose the results it carries
+        """
+        class Dummy(Mapping):
+            a = fields.Field()
+            b = fields.Field()
+        obj = Dummy("1", "2", None)
+        self.assertEqual(list(obj), ["1", "2"])
+
+    def test_several_trailing_empty_fields_are_dropped(self):
+        class Dummy(Mapping):
+            a = fields.Field()
+            b = fields.Field()
+        obj = Dummy("1", "2", None, None, "")
+        self.assertEqual(list(obj), ["1", "2"])
+
+    def test_trailing_field_with_value_still_raises(self):
+        """A surplus field that holds something is a layout mismatch
+
+        The schema and the instrument disagree on where the fields are,
+        and accepting the record would drop whatever the field holds
+        """
+        class Dummy(Mapping):
+            a = fields.Field()
+            b = fields.Field()
+        self.assertRaises(ValueError, Dummy, "1", "2", "3")

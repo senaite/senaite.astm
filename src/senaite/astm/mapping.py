@@ -45,6 +45,16 @@ _MappingProxy = MetaMapping('_MappingProxy', (object,), {})  # Python 3
 class Mapping(_MappingProxy):
 
     def __init__(self, *args, **kwargs):
+        # A record or component that ends with its own delimiter, the way
+        # some analyzers write every record, carries one surplus field
+        # past the last one the schema declares. It is empty by
+        # construction and holds nothing, so drop it instead of refusing
+        # the record. A surplus field that does carry a value still
+        # raises below: there the schema and the instrument disagree on
+        # the layout, and passing it over would hide the data it holds
+        declared = len(self._fields)
+        if len(args) > declared and not any(args[declared:]):
+            args = args[:declared]
         fieldnames = map(itemgetter(0), self._fields)
         values = dict(zip_longest(fieldnames, args))
         values.update(kwargs)
