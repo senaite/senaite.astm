@@ -746,7 +746,7 @@ class RepeatedComponentFieldTestCase(ASTMTestBase):
 
 
 class ToRepeatsTest(ASTMTestBase):
-    """`RepeatedComponentField.to_repeats` reads a field as its repeats
+    """`_to_repeats` reads a repeated field's value as its repeats
 
     The codec shapes a field from the delimiters present in it, so a
     repeated field holding a single repeat arrives as that repeat's
@@ -754,7 +754,7 @@ class ToRepeatsTest(ASTMTestBase):
     """
 
     def to_repeats(self, value):
-        return fields.RepeatedComponentField.to_repeats(value)
+        return fields.RepeatedComponentField._to_repeats(value)
 
     def test_several_repeats_are_left_alone(self):
         value = [["a", "b"], ["c", "d"]]
