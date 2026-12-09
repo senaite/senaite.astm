@@ -19,6 +19,10 @@ HL7 segment         Envelope bucket
 ``NTE``             :attr:`Envelope.C`
 ================== ==============================
 
+The MSH also gains a ``sender`` key, derived from MSH-3, so a LIMS
+consumer finds the analyzer's identity where an ASTM (H)eader record
+would have put it. See :func:`_sender_from_msh`.
+
 The raw HL7 text lands in :attr:`Metadata.hl7` so disk capture and
 "send the original bytes" flows still work without re-encoding.
 
@@ -32,6 +36,10 @@ import hl7
 from senaite.astm.core.envelope import Envelope, Metadata
 
 DEFAULT_ENCODING = "utf-8"
+
+# Fallback when MSH-2 is missing or empty. HL7 fixes the encoding
+# characters at `^~\&`, the first of which separates components
+COMPONENT_SEPARATOR = "^"
 
 # Bucket names mirror the ASTM record types the Envelope already
 # carries. Mapping HL7 segments onto them keeps the public envelope
@@ -59,6 +67,31 @@ def _normalise_segments(text):
     how they were stored on disk. HL7 itself uses ``\\r``.
     """
     return text.replace("\r\n", "\r").replace("\n", "\r")
+
+
+def _sender_from_msh(msh):
+    """Build the ``sender`` an ASTM (H)eader record would carry.
+
+    Consumers identify the analyzer by `H[0]["sender"]["name"]`, which
+    the ASTM header gives them. HL7 has no such field: the sending
+    application travels in MSH-3, and nothing in the MSH carries a
+    serial or a software version. Deriving `sender` from MSH-3 lets one
+    consumer serve both transports, which is the whole point of mapping
+    HL7 segments onto the ASTM buckets in the first place.
+
+    MSH-3 is an HD, so only its first component is the name. The
+    component separator is the first of the encoding characters in
+    MSH-2, not assumed to be `^`.
+
+    :param msh: the MSH segment, as :func:`_segment_to_dict` renders it
+    :returns: ``{"name": ..., "serial": "", "version": ""}``. The two
+        empty values are kept so the shape matches the ASTM envelope;
+        an analyzer that sends neither is simply matched on its name
+    """
+    encoding = msh.get("2") or COMPONENT_SEPARATOR
+    separator = encoding[0]
+    name = (msh.get("3") or "").split(separator)[0].strip()
+    return {"name": name, "serial": "", "version": ""}
 
 
 def _segment_to_dict(segment):
@@ -111,6 +144,10 @@ def parse(raw):
                 _segment_to_dict(segment))
             continue
         buckets[bucket].append(_segment_to_dict(segment))
+
+    if buckets["H"]:
+        # Give consumers the identity they look for on an ASTM header
+        buckets["H"][0]["sender"] = _sender_from_msh(buckets["H"][0])
 
     metadata_kwargs = {"hl7": text.rstrip("\r")}
     if unmapped:

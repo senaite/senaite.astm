@@ -238,3 +238,47 @@ class ParserRobustnessTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SenderFromMshTest(unittest.TestCase):
+    """The identity consumers look for on an ASTM (H)eader record
+
+    HL7 has no `sender` field. It is derived from MSH-3 so one LIMS
+    consumer can serve an analyzer whichever transport it speaks
+    """
+
+    def test_sender_name_comes_from_msh_3(self):
+        message = (
+            "MSH|^~\\&|cobas pure||Host||20221216150149||"
+            "OUL^R22^OUL_R22|945|P|2.5.1\r")
+        sender = parse(message).H[0]["sender"]
+        self.assertEqual(sender["name"], "cobas pure")
+
+    def test_sender_name_is_the_first_component_only(self):
+        """MSH-3 is an HD, so the name stops at the first component
+        """
+        message = (
+            "MSH|^~\\&|cobas pure^1.2.3.4^ISO||Host||20221216150149||"
+            "OUL^R22^OUL_R22|945|P|2.5.1\r")
+        sender = parse(message).H[0]["sender"]
+        self.assertEqual(sender["name"], "cobas pure")
+
+    def test_sender_carries_no_serial_or_version(self):
+        """Nothing in the MSH holds either, so both stay empty
+
+        The shape is kept so a consumer reading an ASTM envelope and
+        one reading an HL7 envelope find the same keys
+        """
+        message = (
+            "MSH|^~\\&|HemoScreen|PixCell|||20231224174110||"
+            "ORU^R01|0|P|2.4\r")
+        sender = parse(message).H[0]["sender"]
+        self.assertEqual(sender, {
+            "name": "HemoScreen", "serial": "", "version": ""})
+
+    def test_sender_is_empty_when_msh_3_is_not_sent(self):
+        """MSH-3 is optional, and an absent name simply matches nothing
+        """
+        message = "MSH|^~\\&|||||20231224174110||ORU^R01|0|P|2.4\r"
+        sender = parse(message).H[0]["sender"]
+        self.assertEqual(sender["name"], "")
