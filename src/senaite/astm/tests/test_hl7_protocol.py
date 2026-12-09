@@ -54,6 +54,34 @@ class BuildAckTest(unittest.TestCase):
         ack = build_ack(fixture)
         self.assertIn(b"ACK^R01", ack)
 
+    def test_ack_repeats_the_trigger_event(self):
+        """HL7 types the acknowledgement `ACK^<trigger>^ACK`
+
+        The analyzer checks it: the cobas pure answers `AR` when the
+        acknowledgement carries the wrong MSH-9
+        """
+        fixture = load_fixture("cobas_pure_oul_r22.hl7")
+        ack = build_ack(fixture)
+        self.assertIn(b"|ACK^R22^ACK|", ack)
+
+    def test_ack_echoes_the_version_of_the_message(self):
+        """MSH-12 is answered in the version it was sent in
+        """
+        roche = build_ack(load_fixture("cobas_pure_oul_r22.hl7"))
+        hemoscreen = build_ack(load_fixture("hemoscreen_fresh_blood.hl7"))
+        self.assertTrue(roche.split(b"\r")[0].endswith(b"|2.5.1"))
+        self.assertTrue(hemoscreen.split(b"\r")[0].endswith(b"|2.4"))
+
+    def test_ack_carries_the_processing_id(self):
+        """MSH-11 is required, and checked
+        """
+        ack = build_ack(load_fixture("cobas_pure_oul_r22.hl7"))
+        self.assertIn(b"|P|2.5.1", ack)
+
+    def test_ack_without_a_trigger_is_the_bare_message_code(self):
+        ack = build_ack(b"MSH|^~\\&|||||20221216150149||ORU|8|P|2.4\r")
+        self.assertIn(b"|ACK|8|", ack)
+
     def test_ack_falls_back_for_unparseable_msh(self):
         # build_ack should still produce a usable ACK even when the
         # MSH is missing.

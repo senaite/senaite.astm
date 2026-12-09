@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- #90 hl7: answer with `ACK^<trigger>^ACK` in the version the message was sent in, and derive the sender from MSH-3
 - #88 Run the tests on Python 3.10 to 3.12
 - #83 Added schema support for Sysmex XN-1000 (XN-10, XN-20)
 - #85 Honour the delimiters and escape sequences declared in the (H)eader record

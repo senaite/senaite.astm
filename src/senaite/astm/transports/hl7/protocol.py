@@ -4,7 +4,7 @@
 A slim :class:`asyncio.Protocol` that buffers incoming TCP bytes,
 extracts complete MLLP-framed HL7 messages, dispatches each via a
 caller-supplied ``frame_callback``, and writes back a communication-
-level :rfc:`HL7 ACK^R01` for every message it received.
+level HL7 acknowledgement for every message it received.
 
 The HL7 spec (HemoScreen HL7 Connectivity Protocol §3.2) mandates an
 ACK before the device will send the next message, so even a
@@ -21,7 +21,10 @@ from senaite.astm import logger
 from senaite.astm.transports.hl7.framing import extract_messages
 from senaite.astm.transports.hl7.framing import wrap
 
-HL7_VERSION = "2.4"
+#: Used only when the message being acknowledged declares no version
+#: of its own in MSH-12
+DEFAULT_HL7_VERSION = b"2.4"
+DEFAULT_ENCODING = b"^~\\&"
 SEGMENT_SEPARATOR = b"\r"
 FIELD_SEPARATOR = b"|"
 
@@ -34,28 +37,45 @@ def _parse_msh(message):
     """Return a minimal MSH summary used to build the ACK.
 
     Only the fields the ACK depends on are extracted: the encoding
-    characters (MSH-2) and the message control ID (MSH-10). Any
-    parse failure returns ``(b"^~\\&", b"")`` so the protocol can
-    still respond with a defaulted ACK.
+    characters (MSH-2), the trigger event (MSH-9.2), the message
+    control ID (MSH-10) and the version (MSH-12). Any parse failure
+    returns the defaults so the protocol can still respond.
+
+    :returns: ``(encoding, trigger, control_id, version)``
     """
+    default = (DEFAULT_ENCODING, b"", b"", DEFAULT_HL7_VERSION)
     segments = message.split(SEGMENT_SEPARATOR)
     if not segments or not segments[0].startswith(b"MSH"):
-        return b"^~\\&", b""
+        return default
     msh = segments[0]
     fields = msh.split(FIELD_SEPARATOR)
-    # MSH-2 is the encoding-characters string. Note that MSH-1 is the
-    # field separator itself which is consumed when splitting, so the
-    # encoding characters land at index 1.
-    encoding = fields[1] if len(fields) > 1 else b"^~\\&"
-    # MSH-10 (message control ID) sits at index 9 after the split
-    # (since MSH-1 / MSH-2 are merged into the split sequence as one
-    # leading element).
-    control_id = fields[9] if len(fields) > 9 else b""
-    return encoding, control_id
+
+    def field(number, fallback=b""):
+        # MSH-1 is the field separator itself, consumed when splitting,
+        # so MSH-N lands at index N-1 for every N from 2 on
+        index = number - 1
+        if len(fields) <= index:
+            return fallback
+        return fields[index] or fallback
+
+    encoding = field(2, DEFAULT_ENCODING)
+    # MSH-9 is `<code>^<trigger>^<structure>`; the ACK repeats the
+    # trigger and nothing else of it
+    components = field(9).split(encoding[:1] or b"^")
+    trigger = components[1] if len(components) > 1 else b""
+    return encoding, trigger, field(10), field(12, DEFAULT_HL7_VERSION)
 
 
 def build_ack(message, code="AA"):
-    """Build a communication-level ACK^R01 for ``message``.
+    """Build an application-level ACK for ``message``.
+
+    The acknowledgement repeats the trigger event of the message it
+    answers: HL7 types it `ACK^<trigger>^ACK`, so an `OUL^R22` is
+    answered with `ACK^R22^ACK` and an `ORU^R01` with `ACK^R01^ACK`.
+    Analyzers do check it — the cobas pure rejects an acknowledgement
+    with `AR` when MSH-9, MSH-11 or MSH-12 carry the wrong values — so
+    the version is echoed from MSH-12 rather than asserted, and the
+    processing ID is sent rather than left empty.
 
     :param message: The HL7 payload that just arrived (bytes,
         unwrapped from MLLP).
@@ -66,11 +86,16 @@ def build_ack(message, code="AA"):
     :returns: HL7 bytes (no MLLP framing — :func:`framing.wrap`
         is the caller's job).
     """
-    encoding, control_id = _parse_msh(message)
+    encoding, trigger, control_id, version = _parse_msh(message)
     if isinstance(code, str):
         code = code.encode("ascii")
     timestamp = _now_hl7().encode("ascii")
-    version = HL7_VERSION.encode("ascii")
+    component = encoding[:1] or b"^"
+    # A message that declares no trigger event leaves the ACK with the
+    # bare message code, which is what HL7 asks for in its absence
+    message_type = b"ACK"
+    if trigger:
+        message_type = component.join([b"ACK", trigger, b"ACK"])
     msh = b"|".join([
         b"MSH",
         encoding,
@@ -80,9 +105,9 @@ def build_ack(message, code="AA"):
         b"",            # MSH-6 receiving facility
         timestamp,
         b"",            # MSH-8 security
-        b"ACK^R01",
+        message_type,
         control_id,
-        b"",            # MSH-11 processing ID
+        b"P",           # MSH-11 processing ID
         version,
     ])
     msa = b"|".join([b"MSA", code, control_id])
@@ -97,7 +122,7 @@ class HL7Protocol(asyncio.Protocol):
     blocks. For every complete block the protocol:
 
     1. invokes ``frame_callback(client, hl7_bytes)`` (must not raise);
-    2. responds with an MLLP-wrapped ACK^R01.
+    2. responds with an MLLP-wrapped ACK repeating the trigger event.
     """
 
     def __init__(self, frame_callback=None):
