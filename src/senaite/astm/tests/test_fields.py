@@ -743,3 +743,32 @@ class RepeatedComponentFieldTestCase(ASTMTestBase):
         obj = self.Thing(numbers=[[1], [2], [3]])
         obj.numbers *= 0
         self.assertEqual(obj.numbers, [])
+
+
+class ToRepeatsTest(ASTMTestBase):
+    """`RepeatedComponentField.to_repeats` reads a field as its repeats
+
+    The codec shapes a field from the delimiters present in it, so a
+    repeated field holding a single repeat arrives as that repeat's
+    components, and one holding a single component as a bare value
+    """
+
+    def to_repeats(self, value):
+        return fields.RepeatedComponentField.to_repeats(value)
+
+    def test_several_repeats_are_left_alone(self):
+        value = [["a", "b"], ["c", "d"]]
+        self.assertEqual(self.to_repeats(value), value)
+
+    def test_a_single_repeat_is_wrapped(self):
+        self.assertEqual(self.to_repeats(["a", "b"]), [["a", "b"]])
+
+    def test_empty_components_do_not_become_repeats(self):
+        value = [None, None, None, "256/"]
+        self.assertEqual(self.to_repeats(value), [value])
+
+    def test_a_bare_value_is_wrapped(self):
+        self.assertEqual(self.to_repeats("256/"), ["256/"])
+
+    def test_an_empty_field_is_left_alone(self):
+        self.assertEqual(self.to_repeats([]), [])

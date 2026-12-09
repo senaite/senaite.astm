@@ -517,4 +517,28 @@ class RepeatedComponentField(Field):
         return self.Proxy(value, self.field)
 
     def _set_value(self, value):
-        return [self.field._set_value(item) for item in value]
+        return [self.field._set_value(item) for item in self.to_repeats(value)]
+
+    @staticmethod
+    def to_repeats(value):
+        """Returns the value as the list of repeats it stands for
+
+        The codec decides the shape of a field from the delimiters it
+        finds in it, not from the schema: a field holding two repeats or
+        more carries the repeat delimiter, and comes back as a list of
+        component lists. One holding a single repeat does not carry it,
+        and comes back as that repeat's components alone, or as a bare
+        value when the repeat has a single component too.
+
+        Read as repeats, those components would each become a repeat of
+        their own, so an order naming one test would report as many
+        empty tests as the record has component positions, with the test
+        itself in the wrong one. Wrap them back into the single repeat
+        they came from
+        """
+        if isinstance(value, (str, bytes, dict)):
+            return [value]
+        scalars = (str, bytes, type(None))
+        if value and all(isinstance(item, scalars) for item in value):
+            return [value]
+        return value
