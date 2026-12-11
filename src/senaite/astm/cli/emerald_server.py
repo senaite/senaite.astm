@@ -56,7 +56,9 @@ def build_arg_parser():
              "of the instrument")
     group.add_argument(
         "-o", "--output", type=str,
-        help="Output directory to write captured frames")
+        help="Output directory to write captured frames. Required: a "
+             "frame is only acknowledged to the instrument once it is "
+             "written there")
     group.add_argument(
         "--shutdown-grace-seconds", type=int,
         default=_runtime.DEFAULT_SHUTDOWN_GRACE_SECONDS,
@@ -77,6 +79,19 @@ def build_arg_parser():
 
 
 validate_lims = _runtime.validate_lims
+
+
+def validate_args(parser, args):
+    """Exit with an error if the arguments are not valid
+
+    The output directory is required: the instrument tags a result as sent
+    once it is acknowledged, so a result acknowledged without being
+    written anywhere would be lost if the push to the LIMS fails.
+    """
+    if not args.output:
+        parser.error(
+            "--output is required: frames are only acknowledged to the "
+            "instrument once they are written to it")
 
 
 def is_sample_result(envelope):
@@ -189,6 +204,7 @@ def main():
     args = parser.parse_args()
 
     _runtime.configure_logging(args)
+    validate_args(parser, args)
     _runtime.validate_output(args.output)
     args.session = _runtime.validate_lims(args.url)
 

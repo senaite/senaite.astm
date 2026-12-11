@@ -358,6 +358,14 @@ class CLIBuildPipelineTest(unittest.TestCase):
         pipeline = emerald_server.build_pipeline(args, None)
         self.assertEqual(len(pipeline), 0)
 
+    def test_output_is_required(self):
+        parser = emerald_server.build_arg_parser()
+        args = parser.parse_args([])
+        with self.assertRaises(SystemExit):
+            emerald_server.validate_args(parser, args)
+        args = parser.parse_args(["--output", "/tmp"])
+        self.assertIsNone(emerald_server.validate_args(parser, args))
+
     def test_default_consumer_resolves_importer_by_sender(self):
         parser = emerald_server.build_arg_parser()
         args = parser.parse_args([])

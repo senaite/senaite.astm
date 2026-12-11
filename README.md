@@ -164,7 +164,7 @@ the ASTM transport produces:
 
     $ senaite-emerald-server --help
 
-    usage: senaite-emerald-server [-h] [-l LISTEN] [-p PORT] [-o OUTPUT]
+    usage: senaite-emerald-server [-h] [-l LISTEN] [-p PORT] -o OUTPUT
                                   [--shutdown-grace-seconds SECONDS]
                                   [-u URL] [-c CONSUMER] [-m MESSAGE_FORMAT]
                                   [-r RETRIES] [-d DELAY] [-v]
@@ -174,7 +174,9 @@ the ASTM transport produces:
       -l LISTEN             Listen IP address (default: 0.0.0.0)
       -p PORT               Port to listen on. The default is the default
                             host port of the instrument (default: 1200)
-      -o OUTPUT             Output directory to write captured frames
+      -o OUTPUT             Output directory to write captured frames.
+                            Required: a frame is only acknowledged to the
+                            instrument once it is written there
 
     SENAITE LIMS:
       -u URL                SENAITE URL with credentials. Without --url the
