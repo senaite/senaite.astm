@@ -45,7 +45,7 @@ KEEPALIVE_COUNT = 6
 
 
 def host_port(value):
-    """Returns the ``(host, port)`` tuple of a ``HOST:PORT`` string
+    """Returns the `(host, port)` tuple of a `HOST:PORT` string
     """
     host, sep, port = value.rpartition(":")
     if not sep or not host or not port.isdigit():
@@ -253,7 +253,7 @@ async def connect_forever(host, port, protocol_factory, reconnect_delay,
     """Client (connect) mode: keeps a connection open to a passive device
 
     Connects out to the instrument or serial-to-LAN gateway at
-    ``host:port``, and connects again when the attempt fails or the
+    `host:port`, and connects again when the attempt fails or the
     connection is lost. TCP keepalive is enabled on the connection, so
     that a connection that died silently is detected as lost too. Runs
     until cancelled.
@@ -292,7 +292,7 @@ async def connect_forever(host, port, protocol_factory, reconnect_delay,
 async def amain(args, stop_event=None):
     """Async entry point.
 
-    Boots the listener, or the client loop when ``--connect`` is
+    Boots the listener, or the client loop when `--connect` is
     given, installs signal handlers, and blocks until a shutdown
     signal arrives.
 
