@@ -12,9 +12,8 @@ exercised end-to-end without the device on the wire.
 The wire format is auto-detected from the leading bytes (files
 starting with ``MSH`` are HL7; CELL-DYN Emerald result frames start
 with the ``EMD22AL`` frame header and the ``RESULT`` frame ID;
-everything else is ASTM).
-The
-`-m / --message-format` option chooses what the LIMS receives:
+everything else is ASTM). The `-m / --message-format` option
+chooses what the LIMS receives:
 
 - `json`  (default): parse each input file into an :class:`Envelope`
   and POST the typed JSON. This is what the

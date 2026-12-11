@@ -188,13 +188,13 @@ the ASTM transport produces:
 
 The handshake is:
 
-| Instrument                            | Host                         |
-| ------------------------------------- | ---------------------------- |
-| `CONNECT;<serial>;<version>`          | `ACK_CONNECT;<version>`      |
-| `[header] RESULT_READY;<size>`        | `ACK_RESULT_READY`           |
-| `[header] RESULT ... END_RESULT;<crc>` | `ACK_RESULT;OK`            |
-| `[header] CALIBRATION ... END_CALI`   | `ACK_CALI;<lot>;OK`          |
-| `DISCONNECT;<serial>`                 |                              |
+| Instrument                             | Host                    |
+| -------------------------------------- | ----------------------- |
+| `CONNECT;<serial>;<version>`           | `ACK_CONNECT;<version>` |
+| `[header] RESULT_READY;<size>`         | `ACK_RESULT_READY`      |
+| `[header] RESULT ... END_RESULT;<crc>` | `ACK_RESULT;OK`         |
+| `[header] CALIBRATION ... END_CALI`    | `ACK_CALI;<lot>;OK`     |
+| `DISCONNECT;<serial>`                  |                         |
 
 A frame is only acknowledged once it has been written to `--output`. In
 handshake mode, the instrument does not tag as sent the results that were
