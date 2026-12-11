@@ -1,0 +1,173 @@
+{
+  "C": [
+    {
+      "ctype": null,
+      "data": null,
+      "seq": "1",
+      "source": null,
+      "type": "C"
+    }
+  ],
+  "H": [
+    {
+      "address": null,
+      "caps": null,
+      "comments": {
+        "meaning_of_message": "RSUPL",
+        "mode_of_message": "REAL"
+      },
+      "delimeter": "\\^&",
+      "message_id": null,
+      "password": null,
+      "phone": null,
+      "processing_id": "P",
+      "receiver": "host",
+      "reserved": null,
+      "sender": {
+        "name": "H7600",
+        "version": "1"
+      },
+      "timestamp": "<volatile>",
+      "type": "H",
+      "version": "1"
+    }
+  ],
+  "L": [
+    {
+      "code": "N",
+      "seq": "1",
+      "type": "L"
+    }
+  ],
+  "M": [],
+  "O": [
+    {
+      "action_code": "N",
+      "biomaterial": "SC",
+      "clinical_info": null,
+      "collected_at": null,
+      "collector": null,
+      "danger_code": null,
+      "infection_flag": null,
+      "instrument": {
+        "container_type": null,
+        "position_number": null,
+        "rack_id": null,
+        "sample_type": null,
+        "sequence_number": "R1"
+      },
+      "instrument_charge": null,
+      "instrument_section": null,
+      "laboratory": null,
+      "laboratory_field_1": null,
+      "laboratory_field_2": null,
+      "location_ward": null,
+      "physician": null,
+      "physician_phone": null,
+      "priority": "S",
+      "received_at": null,
+      "report_type": "F",
+      "reported_at": "20260814131855",
+      "requested_at": null,
+      "reserved": null,
+      "sample_id": {
+        "_": null,
+        "sample_count": "1",
+        "sample_daily_counter": "106",
+        "sample_id": "C07-1726-L-5235       ",
+        "sample_total_counter": "1480"
+      },
+      "sampled_at": null,
+      "seq": "1",
+      "specimen_service": null,
+      "test": [
+        {
+          "_": null,
+          "__": null,
+          "___": null,
+          "application_code": "256/",
+          "dilution": null
+        }
+      ],
+      "type": "O",
+      "user_field_1": null,
+      "user_field_2": null,
+      "volume": null
+    }
+  ],
+  "P": [
+    {
+      "address": null,
+      "admission_date": null,
+      "admission_status": null,
+      "birthdate": null,
+      "diagnosis": null,
+      "diagnostic_code": null,
+      "diagnostic_code_nature": null,
+      "diet": null,
+      "dosage_category": null,
+      "height": null,
+      "hospital_institution": null,
+      "hospital_service": null,
+      "id": null,
+      "isolation_status": null,
+      "laboratory_id": null,
+      "language": null,
+      "location": null,
+      "maiden_name": null,
+      "martial_status": null,
+      "medication": null,
+      "name": null,
+      "phone": null,
+      "physician_id": null,
+      "practice_field_1": null,
+      "practice_field_2": null,
+      "practice_id": null,
+      "race": null,
+      "religion": null,
+      "reserved": null,
+      "seq": "1",
+      "sex": null,
+      "special_1": {
+        "age": null,
+        "unit": null
+      },
+      "special_2": null,
+      "type": "P",
+      "weight": null
+    }
+  ],
+  "Q": [],
+  "R": [
+    {
+      "abnormal_flag": "H",
+      "abnormality_nature": null,
+      "completed_at": null,
+      "instrument": "P1",
+      "norms_changed_at": null,
+      "operator": null,
+      "references": null,
+      "seq": "1",
+      "started_at": null,
+      "status": "F",
+      "test": {
+        "_": null,
+        "__": null,
+        "___": null,
+        "application_code": "256/",
+        "dilution": null
+      },
+      "type": "R",
+      "units": "mg/l",
+      "value": "16.04"
+    }
+  ],
+  "metadata": {
+    "astm": "\u00021H|\\^&|||H7600^1|||||host|RSUPL^REAL|P|1\rP|1\rO|1|1480^C07-1726-L-5235       ^1^^106|R1|^^^256/|S||||||N||^^M||SC|||MK    |                              ^                         ^                    ^AC8            ^          |||20260814131855|||F\rR|1|^^^256/|16.04|mg/l||H||F|||||P1\rC|1|I|0|I\rL|1|N\r\u000355\r",
+    "envelope_version": "1.2",
+    "header_rx": ".*H7600\\^",
+    "hl7": "",
+    "lis2a": "H|\\^&|||H7600^1|||||host|RSUPL^REAL|P|1\rP|1\rO|1|1480^C07-1726-L-5235       ^1^^106|R1|^^^256/|S||||||N||^^M||SC|||MK    |                              ^                         ^                    ^AC8            ^          |||20260814131855|||F\rR|1|^^^256/|16.04|mg/l||H||F|||||P1\rC|1|I|0|I\rL|1|N\r\u0003",
+    "version": "1.0.0"
+  }
+}
