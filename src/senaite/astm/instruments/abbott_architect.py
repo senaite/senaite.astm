@@ -32,7 +32,7 @@ PATIENT_GENDERS = (
 
 ASSAY_STATUSES = (
     "P",  # P: Assay is installed as the primary version
-    "C",  # C: ASsay is installed as the correlation version
+    "C",  # C: Assay is installed as the correlation version
 )
 
 PRIORITIES = (
@@ -157,9 +157,9 @@ class OrderRecord(records.OrderRecord):
             IntegerField(name="num"),
             # O.5.5 Assay test name
             TextField(name="name"),
-            # 0.5.6 Dilution protocol name (empty for calculated results)
+            # O.5.6 Dilution protocol name (empty for calculated results)
             TextField(name="dilution"),
-            # 0.5.7 Assay status
+            # O.5.7 Assay status
             SetField(name="status", values=ASSAY_STATUSES),
         ))
 

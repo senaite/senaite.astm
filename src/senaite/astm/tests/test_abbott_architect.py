@@ -137,7 +137,7 @@ class AbbottArchitect(ASTMTestBase):
         self.assertEqual(records[0]["test"]["reagent_serial"], "00788")
         self.assertEqual(records[0]["test"]["control_lot"], None)
         self.assertEqual(records[0]["test"]["result_type"], "F")
-        self.assertEqual(records[0]["value"], "< 1.20"),
+        self.assertEqual(records[0]["value"], "< 1.20")
         self.assertEqual(records[0]["units"], "mIU/mL")
         self.assertEqual(records[0]["references"], "0.35 TO 4.94")
         abnormal_flags = [{"flag": "EXP"}, {"flag": "<"}]
