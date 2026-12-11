@@ -37,7 +37,7 @@ captures, and forwards parsed envelopes to a SENAITE LIMS.
   keepalive is enabled on the connection, so that a connection
   that died silently (e.g. the gateway was restarted, or the
   network dropped) is detected within about 2 minutes and opened
-  again.
+  again. A connection attempt is given up after 10 seconds.
 - `--reconnect-delay N` — seconds to wait before connecting
   again in `--connect` mode, after a failed attempt or a lost
   connection. Defaults to `5`. Only the first failed attempt of

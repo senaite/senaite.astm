@@ -12,11 +12,13 @@ receiver side of the ASTM handshake.
 import argparse
 import asyncio
 import socket
+from unittest import mock
 
 from senaite.astm import logger
 from senaite.astm.cli import astm_server
 from senaite.astm.cli.astm_server import connect_forever
 from senaite.astm.cli.astm_server import enable_keepalive
+from senaite.astm.cli.astm_server import open_connection
 from senaite.astm.constants import ACK
 from senaite.astm.constants import ENQ
 from senaite.astm.constants import EOT
@@ -149,6 +151,19 @@ class ASTMClientTest(ASTMTestBase):
                     if record.levelname == "WARNING"]
         self.assertGreater(len(failures), 1)
         self.assertEqual(len(warnings), 1)
+
+    async def test_open_connection_times_out(self):
+        """A connection attempt that hangs is given up after the timeout
+        """
+        async def hanging(*args, **kwargs):
+            await asyncio.sleep(10)
+
+        loop = asyncio.get_running_loop()
+        with mock.patch.object(loop, "create_connection", hanging):
+            with self.assertRaises(OSError) as context:
+                await open_connection(
+                    self.HOST, self.PORT, self.protocol_factory, 0.1)
+        self.assertIn("timed out", str(context.exception))
 
     async def test_client_enables_keepalive(self):
         """The connection to the instrument has TCP keepalive on, so that

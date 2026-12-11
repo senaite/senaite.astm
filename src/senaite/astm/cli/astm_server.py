@@ -29,6 +29,11 @@ from senaite.astm.wrapper import Wrapper
 LOGFILE = "senaite-astm-server.log"
 DEFAULT_RECONNECT_DELAY = 5
 
+# Seconds to wait for the connection to be established in client (connect)
+# mode. Without it, an unreachable host is only given up after the timeout
+# of the operating system (one to two minutes)
+CONNECT_TIMEOUT = 10
+
 # TCP keepalive in client (connect) mode: probe after 60s without traffic,
 # every 10s, and give the connection up after 6 unanswered probes. A
 # connection that died silently (e.g. the gateway was restarted, or the
@@ -220,7 +225,22 @@ def log_connected(host, port, failures):
     logger.info("Connected to {}:{}".format(host, port))
 
 
-async def connect_forever(host, port, protocol_factory, reconnect_delay):
+async def open_connection(host, port, protocol_factory, timeout):
+    """Open a connection to `host:port` within `timeout` seconds
+
+    :raises OSError: when the connection fails or times out
+    """
+    loop = asyncio.get_running_loop()
+    try:
+        return await asyncio.wait_for(
+            loop.create_connection(protocol_factory, host=host, port=port),
+            timeout)
+    except asyncio.TimeoutError:
+        raise OSError("timed out after {}s".format(timeout))
+
+
+async def connect_forever(host, port, protocol_factory, reconnect_delay,
+                          connect_timeout=CONNECT_TIMEOUT):
     """Client (connect) mode: keeps a connection open to a passive device
 
     Connects out to the instrument or serial-to-LAN gateway at
@@ -238,8 +258,8 @@ async def connect_forever(host, port, protocol_factory, reconnect_delay):
         lost = loop.create_future()
         try:
             logger.debug("Connecting to {}:{} ...".format(host, port))
-            transport, _ = await loop.create_connection(
-                lambda: protocol_factory(lost), host=host, port=port)
+            transport, _ = await open_connection(
+                host, port, lambda: protocol_factory(lost), connect_timeout)
         except OSError as exc:
             failures += 1
             log_connect_failure(host, port, exc, reconnect_delay, failures)
