@@ -40,7 +40,9 @@ captures, and forwards parsed envelopes to a SENAITE LIMS.
   again.
 - `--reconnect-delay N` — seconds to wait before connecting
   again in `--connect` mode, after a failed attempt or a lost
-  connection. Defaults to `5`.
+  connection. Defaults to `5`. Only the first failed attempt of
+  an outage is logged as a warning, the following ones at debug
+  level.
 
 ### Admin endpoint
 

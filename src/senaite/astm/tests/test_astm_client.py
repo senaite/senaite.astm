@@ -129,6 +129,27 @@ class ASTMClientTest(ASTMTestBase):
             await self.stop_client(task)
         self.assertTrue(frames)
 
+    async def test_client_logs_one_warning_per_outage(self):
+        """Only the first failed attempt of an outage is a warning, the
+        following attempts are logged at debug level
+        """
+        self.instrument.close()
+        await self.instrument.wait_closed()
+        with self.assertLogs("senaite.astm", level="DEBUG") as logs:
+            task = asyncio.get_running_loop().create_task(
+                connect_forever(self.HOST, self.PORT, self.protocol_factory,
+                                reconnect_delay=0.1))
+            try:
+                await asyncio.sleep(0.5)
+            finally:
+                await self.stop_client(task)
+        failures = [record for record in logs.records
+                    if "failed" in record.getMessage()]
+        warnings = [record for record in failures
+                    if record.levelname == "WARNING"]
+        self.assertGreater(len(failures), 1)
+        self.assertEqual(len(warnings), 1)
+
     async def test_client_enables_keepalive(self):
         """The connection to the instrument has TCP keepalive on, so that
         a connection that died silently is detected

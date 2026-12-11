@@ -181,6 +181,35 @@ def enable_keepalive(transport, idle=KEEPALIVE_IDLE,
             sock.setsockopt(socket.IPPROTO_TCP, option, value)
 
 
+def log_connect_failure(host, port, exc, delay, failures):
+    """Log a failed connection attempt in client (connect) mode
+
+    Only the first failure of an outage is logged as a warning. The
+    following attempts are logged at debug level, so that a device that
+    is down for a long time does not flood the log with one warning
+    every few seconds.
+    """
+    if failures == 1:
+        logger.warning(
+            "Connection to {}:{} failed: {}. Retrying every {}s, further "
+            "failures are logged at debug level ...".format(
+                host, port, exc, delay))
+        return
+    logger.debug(
+        "Connection to {}:{} failed ({} attempts): {}".format(
+            host, port, failures, exc))
+
+
+def log_connected(host, port, failures):
+    """Log an established connection in client (connect) mode
+    """
+    if failures:
+        logger.info("Connected to {}:{} after {} failed attempts".format(
+            host, port, failures))
+        return
+    logger.info("Connected to {}:{}".format(host, port))
+
+
 async def connect_forever(host, port, protocol_factory, reconnect_delay):
     """Client (connect) mode: keeps a connection open to a passive device
 
@@ -194,21 +223,22 @@ async def connect_forever(host, port, protocol_factory, reconnect_delay):
         when the connection is lost, and returns the protocol.
     """
     loop = asyncio.get_running_loop()
+    failures = 0
     while True:
         lost = loop.create_future()
         try:
-            logger.info("Connecting to {}:{} ...".format(host, port))
+            logger.debug("Connecting to {}:{} ...".format(host, port))
             transport, _ = await loop.create_connection(
                 lambda: protocol_factory(lost), host=host, port=port)
         except OSError as exc:
-            logger.warning(
-                "Connection to {}:{} failed: {}. Retrying in {}s ...".format(
-                    host, port, exc, reconnect_delay))
+            failures += 1
+            log_connect_failure(host, port, exc, reconnect_delay, failures)
             await asyncio.sleep(reconnect_delay)
             continue
 
         enable_keepalive(transport)
-        logger.info("Connected to {}:{}".format(host, port))
+        log_connected(host, port, failures)
+        failures = 0
         logger.info("ASTM client ready to receive messages ...")
         try:
             await lost
