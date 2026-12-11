@@ -122,9 +122,21 @@ class EmeraldInputEndToEndTest(unittest.TestCase):
         self.assertEqual(scrubbed["R"], plain["R"])
 
 
+class EmeraldNonSampleResultTest(unittest.TestCase):
+
+    def test_qc_result_is_skipped(self):
+        # QC frames are captured by the server, but not pushed
+        raw = capture().replace(b"MODE;NORMAL", b"MODE;QC")
+        self.assertIsNone(_file_to_message(io.BytesIO(raw), "json"))
+
+    def test_sample_result_is_kept(self):
+        self.assertIsNotNone(_file_to_message(io.BytesIO(capture()), "json"))
+
+
 def test_suite():
     suite = unittest.TestSuite()
     loader = unittest.defaultTestLoader
     suite.addTests(loader.loadTestsFromTestCase(DetectWireFormatTest))
     suite.addTests(loader.loadTestsFromTestCase(EmeraldInputEndToEndTest))
+    suite.addTests(loader.loadTestsFromTestCase(EmeraldNonSampleResultTest))
     return suite

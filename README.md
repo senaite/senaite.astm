@@ -212,6 +212,9 @@ until the importer was available in SENAITE):
 
     $ senaite-astm-send -i captures/*.txt -u <url> -c senaite.core.lis2a.import
 
+As with the server, only the results of samples are pushed: QC, calibration
+and repeatability frames are skipped.
+
 ### Envelope mapping
 
 | Frame                      | Envelope bucket                              |

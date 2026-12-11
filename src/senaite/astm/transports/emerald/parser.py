@@ -170,6 +170,13 @@ def parse_parameter(fields, seq, info):
     }
 
 
+def is_sample_result(envelope):
+    """Returns whether the envelope holds the results of a sample, and not
+    the ones of a QC, calibration, repeatability or start-up frame
+    """
+    return bool(envelope.O and envelope.R)
+
+
 def parse(raw):
     """Parse a raw CELL-DYN Emerald frame into an :class:`Envelope`.
 

@@ -32,6 +32,7 @@ from senaite.astm import logger
 from senaite.astm.cli import _runtime
 from senaite.astm.core.lims import LimsPushHandler
 from senaite.astm.core.pipeline import Pipeline
+from senaite.astm.transports.emerald.parser import is_sample_result
 from senaite.astm.transports.emerald.parser import parse as parse_emerald
 from senaite.astm.transports.emerald.protocol import EmeraldProtocol
 from senaite.astm.utils import write_message
@@ -92,12 +93,6 @@ def validate_args(parser, args):
         parser.error(
             "--output is required: frames are only acknowledged to the "
             "instrument once they are written to it")
-
-
-def is_sample_result(envelope):
-    """Returns whether the envelope holds the results of a sample
-    """
-    return bool(envelope.O and envelope.R)
 
 
 def build_pipeline(args, session):

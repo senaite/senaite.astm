@@ -89,7 +89,9 @@ into a single processing pipeline.
   messages start with `MSH`, CELL-DYN Emerald result frames start
   with the frame header of a known machine (`EMD22AL;<number>;
   <serial>;<login>`) followed by the frame ID `RESULT`, everything
-  else is ASTM.
+  else is ASTM. CELL-DYN Emerald QC, calibration and repeatability
+  frames are skipped, as `senaite-emerald-server` does not push
+  them either.
 
 ### Pre-parse transformations
 

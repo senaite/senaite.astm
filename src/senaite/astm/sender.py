@@ -36,6 +36,7 @@ from senaite.astm.core import lims
 from senaite.astm.core.envelope import serialize_envelope
 from senaite.astm.core.lims import post_to_senaite
 from senaite.astm.transports.emerald.framing import is_result_frame
+from senaite.astm.transports.emerald.parser import is_sample_result
 from senaite.astm.transports.emerald.parser import parse as parse_emerald
 from senaite.astm.transports.hl7.parser import parse as parse_hl7
 from senaite.astm.utils import parse_capture
@@ -134,6 +135,10 @@ def _file_to_message(fh, message_format, rebuild=False,
         return raw
 
     envelope = _parse_envelope(raw, wire)
+    if wire == "emerald" and not is_sample_result(envelope):
+        # QC, calibration and repeatability frames are captured by
+        # `senaite-emerald-server`, but not pushed: skip them here too
+        return None
     if scrub_phi:
         _scrub_envelope_phi(envelope, phi_keep)
     if keep_records or drop_records:
@@ -449,22 +454,25 @@ def main():
 
     messages = []
     for fh in args.infile:
+        name = getattr(fh, "name", "<stream>")
         try:
-            messages.append((
-                getattr(fh, "name", "<stream>"),
-                _file_to_message(
-                    fh, args.message_format,
-                    rebuild=args.rebuild_checksums,
-                    substitutions=args.substitutions,
-                    scrub_phi=args.scrub_phi,
-                    phi_keep=args.phi_keep,
-                    keep_records=args.filter_records,
-                    drop_records=args.drop_records)))
+            message = _file_to_message(
+                fh, args.message_format,
+                rebuild=args.rebuild_checksums,
+                substitutions=args.substitutions,
+                scrub_phi=args.scrub_phi,
+                phi_keep=args.phi_keep,
+                keep_records=args.filter_records,
+                drop_records=args.drop_records)
         except Exception as exc:
             logger.error(
                 "Failed to prepare %s as %s: %s",
-                getattr(fh, "name", "<stream>"),
-                args.message_format, exc)
+                name, args.message_format, exc)
+            continue
+        if message is None:
+            logger.info("Skipping %s: not the result of a sample", name)
+            continue
+        messages.append((name, message))
 
     if not messages:
         return
