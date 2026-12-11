@@ -228,3 +228,11 @@ class HostPortTest(ASTMTestBase):
         for value in ("10.0.0.5", ":4010", "10.0.0.5:", "host:port"):
             with self.assertRaises(argparse.ArgumentTypeError):
                 astm_server.host_port(value)
+
+    def test_positive_int(self):
+        self.assertEqual(astm_server.positive_int("5"), 5)
+
+    def test_invalid_positive_int(self):
+        for value in ("0", "-1", "1.5", "five"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                astm_server.positive_int(value)

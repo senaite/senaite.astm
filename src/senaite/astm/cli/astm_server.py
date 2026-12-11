@@ -49,6 +49,15 @@ def host_port(value):
     return host, int(port)
 
 
+def positive_int(value):
+    """Returns the integer of a string that is greater than zero
+    """
+    if not value.isdigit() or int(value) < 1:
+        raise argparse.ArgumentTypeError(
+            "expected an integer greater than 0, got {!r}".format(value))
+    return int(value)
+
+
 def build_arg_parser():
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
@@ -68,7 +77,8 @@ def build_arg_parser():
              "initiate the connection. --listen and --port are then "
              "ignored.")
     astm_group.add_argument(
-        "--reconnect-delay", type=int, default=DEFAULT_RECONNECT_DELAY,
+        "--reconnect-delay", type=positive_int,
+        default=DEFAULT_RECONNECT_DELAY,
         help="Seconds to wait before connecting again in --connect mode, "
              "after a failed attempt or a lost connection.")
     astm_group.add_argument(
