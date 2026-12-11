@@ -215,7 +215,7 @@ def log_connect_failure(host, port, exc, delay, failures):
     """
     if failures == 1:
         logger.warning(
-            "Connection to {}:{} failed: {}. Retrying every {}s, further "
+            "Connection to {}:{} failed: {}. Retrying in {}s, further "
             "failures are logged at debug level ...".format(
                 host, port, exc, delay))
         return
