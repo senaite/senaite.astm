@@ -251,3 +251,15 @@ class HostPortTest(ASTMTestBase):
         for value in ("0", "-1", "1.5", "five"):
             with self.assertRaises(argparse.ArgumentTypeError):
                 astm_server.positive_int(value)
+
+    def test_uses_listen_options(self):
+        parser = astm_server.build_arg_parser()
+        for argv in (["--connect", "10.0.0.5:4010", "-p", "5000"],
+                     ["--connect", "10.0.0.5:4010", "-l", "127.0.0.1"]):
+            args = parser.parse_args(argv)
+            self.assertTrue(astm_server.uses_listen_options(parser, args))
+
+    def test_connect_without_listen_options(self):
+        parser = astm_server.build_arg_parser()
+        args = parser.parse_args(["--connect", "10.0.0.5:4010"])
+        self.assertFalse(astm_server.uses_listen_options(parser, args))

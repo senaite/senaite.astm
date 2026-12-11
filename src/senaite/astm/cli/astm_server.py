@@ -79,8 +79,8 @@ def build_arg_parser():
         help="Client mode: connect out to an instrument or serial-to-LAN "
              "gateway at HOST:PORT instead of listening. Use it when the "
              "device is a passive TCP server that expects the LIS to "
-             "initiate the connection. --listen and --port are then "
-             "ignored.")
+             "initiate the connection. Mutually exclusive with --listen "
+             "and --port.")
     astm_group.add_argument(
         "--reconnect-delay", type=positive_int,
         default=DEFAULT_RECONNECT_DELAY,
@@ -127,6 +127,15 @@ def build_arg_parser():
         help="Path to store log files")
 
     return parser
+
+
+def uses_listen_options(parser, args):
+    """Checks if --listen or --port were set to other than their defaults
+    """
+    for name in ("listen", "port"):
+        if getattr(args, name) != parser.get_default(name):
+            return True
+    return False
 
 
 def build_pipeline(args, session):
@@ -367,6 +376,9 @@ def main():
     args = parser.parse_args()
 
     _runtime.configure_logging(args)
+    if args.connect and uses_listen_options(parser, args):
+        parser.error(
+            "--connect is mutually exclusive with --listen and --port")
     if args.capture_only and not args.output:
         parser.error("--capture-only requires --output")
     if args.capture_only and args.url:
