@@ -520,8 +520,7 @@ class RepeatedComponentField(Field):
         repeats = self._to_repeats(value)
         return [self.field._set_value(item) for item in repeats]
 
-    @staticmethod
-    def _to_repeats(value):
+    def _to_repeats(self, value):
         """Returns the value as the list of repeats it stands for
 
         The codec decides the shape of a field from the delimiters it finds
@@ -534,11 +533,23 @@ class RepeatedComponentField(Field):
         Read as repeats, those components would each become a repeat of
         their own, so an order naming one test would report as many empty
         tests as the record has component positions, with the test itself in
-        the wrong one. Wrap them back into the single repeat they came from
+        the wrong one. Wrap them back into the single repeat they came from.
+
+        A repeat with a single component is the exception: there, a list of
+        values can only be one repeat per value, e.g. the abnormal flags of
+        the Abbott ARCHITECT, that are sent separated by the component
+        delimiter (`EXP^<`)
         """
         if isinstance(value, (str, bytes, dict)):
             return [value]
+        if self._component_count() < 2:
+            return value
         scalars = (str, bytes, type(None))
         if value and all(isinstance(item, scalars) for item in value):
             return [value]
         return value
+
+    def _component_count(self):
+        """Returns the number of components of a repeat
+        """
+        return len(self.field.mapping._fields)

@@ -753,8 +753,11 @@ class ToRepeatsTest(ASTMTestBase):
     components, and one holding a single component as a bare value
     """
 
-    def to_repeats(self, value):
-        return fields.RepeatedComponentField._to_repeats(value)
+    def to_repeats(self, value, components=("a", "b", "c", "d")):
+        component = Component.build(
+            *[fields.TextField(name=name) for name in components])
+        field = fields.RepeatedComponentField(component)
+        return field._to_repeats(value)
 
     def test_several_repeats_are_left_alone(self):
         value = [["a", "b"], ["c", "d"]]
@@ -772,3 +775,8 @@ class ToRepeatsTest(ASTMTestBase):
 
     def test_an_empty_field_is_left_alone(self):
         self.assertEqual(self.to_repeats([]), [])
+
+    def test_values_of_a_single_component_are_repeats(self):
+        # e.g. the abnormal flags of the Abbott ARCHITECT: `EXP^<`
+        value = ["EXP", "<"]
+        self.assertEqual(self.to_repeats(value, ("flag", )), value)
