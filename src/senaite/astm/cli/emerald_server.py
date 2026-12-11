@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""``senaite-emerald-server`` CLI entry point.
+"""`senaite-emerald-server` CLI entry point.
 
 Wires the CELL-DYN Emerald transport
 (:mod:`senaite.astm.transports.emerald.protocol`) to the message
@@ -9,7 +9,7 @@ shape the ASTM transport produces) and pushes the results of samples to
 the LIMS.
 
 The frame is only acknowledged to the instrument once it has been
-written to ``--output``: in handshake mode, the instrument does not tag as
+written to `--output`: in handshake mode, the instrument does not tag as
 sent the results that were not acknowledged, and proposes to send them
 again at next login. The push to the LIMS runs afterwards, in the
 background, so a slow or unreachable LIMS does not delay the acknowledge.
@@ -17,11 +17,11 @@ background, so a slow or unreachable LIMS does not delay the acknowledge.
 Frames that are not about a sample (QC, calibration, repeatability,
 start-up) are captured, but not pushed to the LIMS.
 
-LIMS push is enabled via ``--url`` the same way as
-``senaite-astm-server``. Without ``--url`` the server stays capture-only.
+LIMS push is enabled via `--url` the same way as
+`senaite-astm-server`. Without `--url` the server stays capture-only.
 The default consumer is the one of the ASTM transport, so the LIMS
 resolves the importer by the sender name of the frame header (e.g.
-``EMD22AL``).
+`EMD22AL`).
 """
 
 import argparse
@@ -121,7 +121,7 @@ def make_frame_callback(loop, pipeline, task_set, output=None):
     """Build the protocol callback for complete frames
 
     The callback returns an awaitable that is done once the frame is
-    written to ``output`` (if set), so the protocol acknowledges the frame
+    written to `output` (if set), so the protocol acknowledges the frame
     afterwards. The frame is then parsed into an envelope and the pipeline
     runs as a tracked task, so shutdown can wait for in-flight handlers.
     """

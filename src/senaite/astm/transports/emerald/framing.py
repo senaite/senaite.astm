@@ -2,7 +2,7 @@
 """Framing helpers for the CELL-DYN Emerald protocol.
 
 Every line of the protocol is terminated by a carriage return
-(``<CR>``, 0x0D). A frame starts with a header line holding the machine
+(`<CR>`, 0x0D). A frame starts with a header line holding the machine
 name, followed by a frame ID line and an optional data segment::
 
     EMD22AL;1;310618-000034;OPERATOR<CR>     frame header
@@ -13,7 +13,7 @@ name, followed by a frame ID line and an optional data segment::
 
 The control sum is a CRC-16 computed from the beginning of the frame
 (frame header included) until the end of the line preceding the control
-sum line (``<CR>`` included).
+sum line (`<CR>` included).
 
 Provided helpers:
 
@@ -72,10 +72,10 @@ def extract_lines(buffer):
     """Parse a streaming buffer into complete lines
 
     :param buffer: bytes accumulated from the socket so far
-    :returns: A pair ``(lines, remainder)``, where ``lines`` is a list of
-        complete lines, each one with its ``<CR>`` terminator, and
-        ``remainder`` is the unconsumed buffer suffix (partial line).
-        A ``<LF>`` following a ``<CR>`` in the same read is kept with
+    :returns: A pair `(lines, remainder)`, where `lines` is a list of
+        complete lines, each one with its `<CR>` terminator, and
+        `remainder` is the unconsumed buffer suffix (partial line).
+        A `<LF>` following a `<CR>` in the same read is kept with
         the line, so that the bytes of the frame are kept as sent.
     """
     lines = []
@@ -93,7 +93,7 @@ def extract_lines(buffer):
 
 def build_line(*fields):
     """Returns the bytes of a line made of the given fields, separated
-    by semicolons and terminated with ``<CR>``
+    by semicolons and terminated with `<CR>`
 
     >>> build_line("ACK_CONNECT", "5")
     b'ACK_CONNECT;5\\r'
@@ -107,9 +107,9 @@ def build_line(*fields):
 
 
 def is_result_frame(raw):
-    """Returns whether ``raw`` is a result frame, as sent by the instrument
+    """Returns whether `raw` is a result frame, as sent by the instrument
     or exported by it to a USB drive: a frame header with a known machine
-    name and a serial number, followed by the frame ID ``RESULT``. The
+    name and a serial number, followed by the frame ID `RESULT`. The
     control sum line is optional, as frames are captured without it
 
     :param raw: the bytes to check

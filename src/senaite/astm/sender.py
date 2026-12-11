@@ -10,8 +10,8 @@ the consumer-side adapter (e.g.
 exercised end-to-end without the device on the wire.
 
 The wire format is auto-detected from the leading bytes (files
-starting with ``MSH`` are HL7; CELL-DYN Emerald result frames start
-with the ``EMD22AL`` frame header and the ``RESULT`` frame ID;
+starting with `MSH` are HL7; CELL-DYN Emerald result frames start
+with the `EMD22AL` frame header and the `RESULT` frame ID;
 everything else is ASTM). The `-m / --message-format` option
 chooses what the LIMS receives:
 
@@ -146,16 +146,16 @@ def _file_to_message(fh, message_format, rebuild=False,
 
 
 def _detect_wire_format(raw):
-    """Return ``"hl7"`` when the input is an HL7 v2 message,
-    ``"emerald"`` when it is a CELL-DYN Emerald result frame,
-    ``"astm"`` otherwise.
+    """Return `"hl7"` when the input is an HL7 v2 message,
+    `"emerald"` when it is a CELL-DYN Emerald result frame,
+    `"astm"` otherwise.
 
-    HL7 v2 messages start with an MSH segment (literal ``b"MSH"``).
+    HL7 v2 messages start with an MSH segment (literal `b"MSH"`).
     CELL-DYN Emerald result frames, as captured by
     `senaite-emerald-server` or exported by the instrument to a USB
     drive, start with the frame header, with the machine name and the
-    serial number (``EMD22AL;1;310618-000034;<login>``), followed by
-    the frame ID ``RESULT``. ASTM captures start with
+    serial number (`EMD22AL;1;310618-000034;<login>`), followed by
+    the frame ID `RESULT`. ASTM captures start with
     ENQ / STX or a leading newline. The sniff is deliberately cheap —
     no full parse — so a slightly weird input still flows through the
     existing ASTM path and the parser's own error becomes the failure

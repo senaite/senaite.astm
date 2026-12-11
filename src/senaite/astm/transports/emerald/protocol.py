@@ -3,21 +3,21 @@
 
 A slim :class:`asyncio.Protocol` for the listener the CELL-DYN Emerald
 instruments connect to. It buffers the incoming bytes, splits them in
-``<CR>``-terminated lines, and drives the handshake of the protocol:
+`<CR>`-terminated lines, and drives the handshake of the protocol:
 
 =================================== ======================================
 Instrument                          Host (this protocol)
 =================================== ======================================
-``CONNECT;<serial>;<version>``      ``ACK_CONNECT;<version>``
-``[header] RESULT_READY;<size>``    ``ACK_RESULT_READY``
-``[header] RESULT ... END_RESULT``  ``ACK_RESULT;OK`` (or an error code)
-``[header] CALIBRATION ... END_CALI`` ``ACK_CALI;<lot>;OK``
-``DISCONNECT;<serial>``             (none)
+`CONNECT;<serial>;<version>`      `ACK_CONNECT;<version>`
+`[header] RESULT_READY;<size>`    `ACK_RESULT_READY`
+`[header] RESULT ... END_RESULT`  `ACK_RESULT;OK` (or an error code)
+`[header] CALIBRATION ... END_CALI` `ACK_CALI;<lot>;OK`
+`DISCONNECT;<serial>`             (none)
 =================================== ======================================
 
 Complete frames (results of samples, QC, calibration, repeatability) are
 checked against their control sum and dispatched via the caller-supplied
-``frame_callback(client, raw_bytes)``. The callback may return an
+`frame_callback(client, raw_bytes)`. The callback may return an
 awaitable: in that case, the frame is only acknowledged once the awaitable
 is done, so that the caller can persist the frame first. This matters,
 because in handshake mode the instrument does not tag as sent the results
@@ -58,7 +58,7 @@ def get_fields(line):
 
 
 def get_control_sum(fields):
-    """Returns the control sum of an ``END_RESULT`` / ``END_CALI`` line,
+    """Returns the control sum of an `END_RESULT` / `END_CALI` line,
     or None if not valid
     """
     try:
@@ -178,7 +178,7 @@ class EmeraldProtocol(asyncio.Protocol):
 
     def complete_frame(self, frame, control_sum, reply):
         """Checks the control sum of the frame, dispatches it, and replies
-        with the acknowledge: the ``reply`` fields followed by ``OK`` or by
+        with the acknowledge: the `reply` fields followed by `OK` or by
         an error code
         """
         if control_sum is None or crc16(frame) != control_sum:

@@ -28,10 +28,10 @@ Mapping to the envelope buckets:
 =========================== ============================================
 Frame                       Envelope bucket
 =========================== ============================================
-frame header                :attr:`Envelope.H` (``sender``: machine name,
+frame header                :attr:`Envelope.H` (`sender`: machine name,
                             instrument number, serial)
 patient information         :attr:`Envelope.P`
-sample information          :attr:`Envelope.O` (``sample_id`` from SID)
+sample information          :attr:`Envelope.O` (`sample_id` from SID)
 hematological parameters    :attr:`Envelope.R` (one per parameter)
 alarms and messages         :attr:`Envelope.C`
 =========================== ============================================
@@ -40,12 +40,12 @@ The order of the parameter lines differs among the instruments of the
 family (Emerald 18, 22 and 22 AL), so parameters are always decoded by
 their token, never by their position. The machine name of the frame
 header is taken as is, so the sender name to resolve the importer in the
-LIMS is the one the instrument sends (e.g. ``EMD22AL``).
+LIMS is the one the instrument sends (e.g. `EMD22AL`).
 
 Patient, sample and analysis information (P, O) is only set for the
 results of samples, not for QC, calibration or repeatability frames.
 
-The raw frame text lands in the ``emerald`` extra of the
+The raw frame text lands in the `emerald` extra of the
 :class:`Metadata`, so the envelopes of the other transports keep their
 shape.
 """
@@ -79,7 +79,7 @@ SEX = {"0": "U", "1": "M", "2": "F"}
 
 
 def _decode(raw):
-    """Return ``raw`` as a string regardless of input type."""
+    """Return `raw` as a string regardless of input type."""
     if isinstance(raw, bytes):
         return raw.decode(ENCODING, errors="replace")
     return raw
@@ -100,8 +100,8 @@ def split_fields(line):
 
 
 def to_ansi(date, time=""):
-    """Converts a date in ``DD/MM/YYYY`` format and a time in ``HH:MM:SS``
-    format to ``YYYYMMDD[HHMMSS]``, as used by ASTM envelopes. Returns an
+    """Converts a date in `DD/MM/YYYY` format and a time in `HH:MM:SS`
+    format to `YYYYMMDD[HHMMSS]`, as used by ASTM envelopes. Returns an
     empty string if the date is not valid
     """
     parts = (date or "").split("/")
@@ -117,7 +117,7 @@ def to_ansi(date, time=""):
 
 def is_parameter(fields):
     """Returns whether the fields are the ones of a hematological parameter
-    line: ``id;value;flag A;flag B;...``
+    line: `id;value;flag A;flag B;...`
     """
     if len(fields) < 4:
         return False
@@ -128,7 +128,7 @@ def is_parameter(fields):
 
 def parse_header(line):
     """Returns the header record from the frame header line:
-    ``[MACHINE_NAME];W;X;Y``, where W is the instrument number, X the
+    `[MACHINE_NAME];W;X;Y`, where W is the instrument number, X the
     serial number and Y the user login
     """
     fields = split_fields(line) + [""] * 4
@@ -183,7 +183,7 @@ def parse(raw):
     :param raw: frame bytes (or string), from the frame header until the
         control sum line (optional).
     :returns: A fully-populated :class:`Envelope`. The raw frame is stored
-        verbatim in the ``emerald`` extra of the metadata.
+        verbatim in the `emerald` extra of the metadata.
     :raises ValueError: when the input has no frame header nor frame ID.
     """
     text = _decode(raw)
