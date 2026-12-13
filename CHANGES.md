@@ -3,6 +3,7 @@
 ## 2.0.0
 
 - #86 Add a transport for the Abbott CELL-DYN Emerald hematology analyzers
+- #91 Read a repeated field holding a single repeat as one repeat, not as one per component
 - #61 Add client (connect) mode for passive instruments and serial-to-LAN gateways
 - #24 Add Abbott ARCHITECT System import schema
 - #88 Run the tests on Python 3.10 to 3.12
