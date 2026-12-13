@@ -250,7 +250,6 @@ def parse(raw):
                 "rack": info.get("RACK", ""),
                 "position": info.get("POS", ""),
             },
-            "biomaterial": info.get("TYPE", ""),
             "report_type": "F",
         })
 
@@ -259,6 +258,9 @@ def parse(raw):
         frame_id=frame_id,
         mode=mode,
         unit_system=info.get("UNIT", ""),
+        # the patient type the instrument selects its limits with (e.g.
+        # STANDARD, MALE), not the specimen: all samples are whole blood
+        patient_type=info.get("TYPE", ""),
     )
     return Envelope(metadata=metadata, H=[header], P=patients, O=orders,
                     R=results, C=comments)

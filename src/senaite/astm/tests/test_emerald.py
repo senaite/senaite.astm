@@ -148,6 +148,13 @@ class ParserTest(unittest.TestCase):
         self.assertEqual(metadata.frame_id, "RESULT")
         self.assertEqual(metadata.mode, "NORMAL")
         self.assertEqual(metadata.unit_system, "1")
+        self.assertEqual(metadata.patient_type, "MALE")
+
+    def test_patient_type_is_not_the_specimen(self):
+        # TYPE selects the reference limits of the instrument, the
+        # sample is always whole blood
+        order = self.envelope.O[0]
+        self.assertNotIn("biomaterial", order)
 
     def test_serialize_raw_frame(self):
         raw = serialize_envelope(self.envelope, "emerald")

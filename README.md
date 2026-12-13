@@ -230,7 +230,9 @@ of the lines differs among the instruments of the family. Each result
 record holds the value (`+++++` if over range, `-----` if invalid), the
 flags in `abnormal_flag` and the limits in `references`. The units are not
 sent by the instrument per parameter, but the unit system of the frame is
-available in `envelope.metadata.unit_system`.
+available in `envelope.metadata.unit_system`. The patient type the
+instrument selects its reference limits with (`TYPE`, e.g. `STANDARD`) is
+available in `envelope.metadata.patient_type`: it is not the specimen.
 
 The sender name of the header (e.g. `EMD22AL`) is the one the push consumer
 of SENAITE uses to resolve the importer, the same way as for the ASTM
