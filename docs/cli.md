@@ -28,6 +28,21 @@ captures, and forwards parsed envelopes to a SENAITE LIMS.
   but skip the LIMS push step. Useful for a hold-and-review
   workflow when commissioning a new instrument. Requires
   `--output`; mutually exclusive with `--url`.
+- `--connect HOST:PORT` — client mode: connect out to an
+  instrument or serial-to-LAN gateway at `HOST:PORT` instead of
+  listening. Use it when the device is a passive TCP server that
+  expects the LIS to initiate the connection (e.g. a Lantronix
+  gateway with "Accept Incoming = Yes" and "Active Connect =
+  None"). Mutually exclusive with `--listen` and `--port`. TCP
+  keepalive is enabled on the connection, so that a connection
+  that died silently (e.g. the gateway was restarted, or the
+  network dropped) is detected within about 2 minutes and opened
+  again. A connection attempt is given up after 10 seconds.
+- `--reconnect-delay N` — seconds to wait before connecting
+  again in `--connect` mode, after a failed attempt or a lost
+  connection. Defaults to `5`. Only the first failed attempt of
+  an outage is logged as a warning, the following ones at debug
+  level.
 
 ### Admin endpoint
 
@@ -68,8 +83,15 @@ into a single processing pipeline.
 
 ### Inputs
 
-- `-i, --infile FILE [FILE ...]` — one or more captured ASTM
-  files. Read in order, each producing one message.
+- `-i, --infile FILE [FILE ...]` — one or more captured ASTM,
+  HL7 v2 or CELL-DYN Emerald files. Read in order, each producing
+  one message. The format is detected from the content: HL7
+  messages start with `MSH`, CELL-DYN Emerald result frames start
+  with the frame header of a known machine (`EMD22AL;<number>;
+  <serial>;<login>`) followed by the frame ID `RESULT`, everything
+  else is ASTM. CELL-DYN Emerald QC, calibration and repeatability
+  frames are skipped, as `senaite-emerald-server` does not push
+  them either.
 
 ### Pre-parse transformations
 
