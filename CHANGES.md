@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- #90 hl7: answer with `ACK^<trigger>^ACK` in the version the message was sent in, and derive the sender from MSH-3
 - #89 Accept a frame ending with a bare <ETX> and a record ending with the field delimiter
 - #87 Added schema for Radiometer ABL90 FLEX and ABL90 FLEX PLUS
 - #86 Add a transport for the Abbott CELL-DYN Emerald hematology analyzers
