@@ -3,6 +3,10 @@
 ## 2.0.0
 
 - #89 Accept a frame ending with a bare <ETX> and a record ending with the field delimiter
+- #86 Add a transport for the Abbott CELL-DYN Emerald hematology analyzers
+- #91 Read a repeated field holding a single repeat as one repeat, not as one per component
+- #61 Add client (connect) mode for passive instruments and serial-to-LAN gateways
+- #24 Add Abbott ARCHITECT System import schema
 - #88 Run the tests on Python 3.10 to 3.12
 - #83 Added schema support for Sysmex XN-1000 (XN-10, XN-20)
 - #85 Honour the delimiters and escape sequences declared in the (H)eader record

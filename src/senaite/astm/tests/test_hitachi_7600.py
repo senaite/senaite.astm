@@ -116,6 +116,20 @@ class Hitachi7600Test(ASTMTestBase):
         # test specimen descriptor
         self.assertEqual(record["biomaterial"], "SC")
 
+    def test_h7600_order_with_a_single_test(self):
+        """An order naming one test parses like an order naming several
+
+        The analyzer writes the repeat delimiter only between repeats, so
+        an order with a single test carries none at all and its field
+        reaches the record as the components of that one test
+        """
+        path = self.get_instrument_file_path("hitachi_7600_single_test.txt")
+        wrapper = Wrapper(self.read_file_lines(path))
+        tests = wrapper.to_dict()["O"][0]["test"]
+
+        self.assertEqual(len(tests), 1)
+        self.assertEqual(tests[0]["application_code"], "256/")
+
     def test_h7600_result_records(self):
         """Test the result records
         """
