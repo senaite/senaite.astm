@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- #89 Accept a frame ending with a bare <ETX> and a record ending with the field delimiter
 - #86 Add a transport for the Abbott CELL-DYN Emerald hematology analyzers
 - #91 Read a repeated field holding a single repeat as one repeat, not as one per component
 - #61 Add client (connect) mode for passive instruments and serial-to-LAN gateways

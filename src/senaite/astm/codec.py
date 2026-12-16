@@ -201,16 +201,29 @@ def decode_message(message, encoding=ENCODING,
 
 def decode_frame(frame, encoding=ENCODING, delimiters=DEFAULT_DELIMITERS):
     """Decodes ASTM frame: list of records followed by sequence number.
+
+    E1381 ends a frame with <CR><ETX>, the <CR> terminating the last
+    record. Some analyzers send the <ETX> on its own: the Abbott
+    Afinion 2 puts one record per frame and specifies the frame as
+    `<STX>1H Message<ETX><CS><CR><LF>`, with no <CR> before the <ETX>
+    (Afinion 2 - ASTM Connectivity Protocol, v4, 2021, section 2.2).
+
+    The <ETX> alone is unambiguous: it is a control character, so no
+    record can end with it on its own account, and the frame it closes
+    is complete either way.
     """
     if not isinstance(frame, bytes):
         raise TypeError("bytes expected, got %r" % frame)
     if frame.endswith(CR + ETX):
         frame = frame[:-2]
+    elif frame.endswith(ETX):
+        frame = frame[:-1]
     elif frame.endswith(ETB):
         frame = frame[:-1]
     else:
         raise ValueError("Incomplete frame data %r. "
-                         "Expected trailing <CR><ETX> or <ETB> chars" % frame)
+                         "Expected trailing <CR><ETX>, <ETX> or <ETB> chars"
+                         % frame)
     seq = frame[:1].decode()
     if not seq.isdigit():
         raise ValueError("Malformed ASTM frame. Expected leading seq number %r"

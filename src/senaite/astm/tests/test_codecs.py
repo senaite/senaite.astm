@@ -95,8 +95,25 @@ class DecodeFrameTestCase(ASTMTestBase):
         self.assertRaises(ValueError, codec.decode_frame, msg, "ascii")
 
     def test_fail_decode_with_invalid_tail(self):
-        msg = f("1A|B|C{ETX}")
+        msg = f("1A|B|C{CR}")
         self.assertRaises(ValueError, codec.decode_frame, msg, "ascii")
+
+    def test_decode_with_etx_and_no_carriage_return(self):
+        """The <CR> E1381 puts before the <ETX> is not always sent
+
+        The Abbott Afinion 2 ends every frame right after the last field
+        delimiter, with a bare <ETX>. The frame is complete all the same
+        """
+        msg = f("1A|B|C|D{ETX}")
+        self.assertEqual((1, [["A", "B", "C", "D"]]),
+                         codec.decode_frame(msg, "ascii"))
+
+    def test_decode_etx_and_cr_etx_agree(self):
+        """Both terminators yield the same records
+        """
+        with_cr = codec.decode_frame(f("1A|B|C|D{CR}{ETX}"), "ascii")
+        without_cr = codec.decode_frame(f("1A|B|C|D{ETX}"), "ascii")
+        self.assertEqual(with_cr, without_cr)
 
 
 class DecodeRecordTestCase(ASTMTestBase):
