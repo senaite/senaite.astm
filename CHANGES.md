@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- #93 Add HL7 parser coverage for the Boditech ichroma II analyzers
 - #92 Add i-SENS i-Smart 30 PRO import schema
 - #89 Accept a frame ending with a bare <ETX> and a record ending with the field delimiter
 - #86 Add a transport for the Abbott CELL-DYN Emerald hematology analyzers
