@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- #90 hl7: answer with `ACK^<trigger>^ACK` in the version the message was sent in, and derive the sender from MSH-3
 - #86 Add a transport for the Abbott CELL-DYN Emerald hematology analyzers
 - #91 Read a repeated field holding a single repeat as one repeat, not as one per component
 - #61 Add client (connect) mode for passive instruments and serial-to-LAN gateways
